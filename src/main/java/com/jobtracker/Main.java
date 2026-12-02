@@ -1,4 +1,7 @@
-package com.jobtracker.model;
+package com.jobtracker;
+
+import com.jobtracker.model.JobApplication;
+import com.jobtracker.model.Status;
 
 import java.time.LocalDate;
 import java.util.*;
