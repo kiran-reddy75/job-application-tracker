@@ -3,6 +3,7 @@ package com.jobtracker.controller;
 import com.jobtracker.dto.CompanyRequest;
 import com.jobtracker.dto.CompanyResponse;
 import com.jobtracker.service.CompanyService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,7 +20,7 @@ public class CompanyController {
     }
 
     @PostMapping
-    public ResponseEntity<CompanyResponse> create(@RequestBody CompanyRequest request) {
+    public ResponseEntity<CompanyResponse> create(@Valid @RequestBody CompanyRequest request) {
         CompanyResponse created = service.create(request);
         return ResponseEntity
                 .created(URI.create("/api/companies/" + created.id()))

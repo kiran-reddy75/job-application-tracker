@@ -3,6 +3,7 @@ package com.jobtracker.service;
 import com.jobtracker.dto.ApplicationRequest;
 import com.jobtracker.dto.ApplicationResponse;
 import com.jobtracker.dto.StatusUpdateRequest;
+import com.jobtracker.exception.ResourceNotFoundException;
 import com.jobtracker.model.Company;
 import com.jobtracker.model.JobApplication;
 import com.jobtracker.model.Status;
@@ -15,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class ApplicationService {
@@ -94,12 +94,12 @@ public class ApplicationService {
 
     private JobApplication find(Long id) {
         return applications.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Application not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Application not found: " + id));
     }
 
     private Company findCompany(Long id) {
         return companies.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Company not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Company not found: " + id));
     }
 
     private ApplicationResponse toResponse(JobApplication a) {

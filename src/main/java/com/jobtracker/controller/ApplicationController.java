@@ -5,6 +5,7 @@ import com.jobtracker.dto.ApplicationResponse;
 import com.jobtracker.dto.StatusUpdateRequest;
 import com.jobtracker.model.Status;
 import com.jobtracker.service.ApplicationService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,7 +23,7 @@ public class ApplicationController {
     }
 
     @PostMapping
-    public ResponseEntity<ApplicationResponse> create(@RequestBody ApplicationRequest request) {
+    public ResponseEntity<ApplicationResponse> create(@Valid @RequestBody ApplicationRequest request) {
         ApplicationResponse created = service.create(request);
         return ResponseEntity.created(URI.create("/api/applications/" + created.id())).body(created);
     }
@@ -38,12 +39,12 @@ public class ApplicationController {
     }
 
     @PutMapping("/{id}")
-    public ApplicationResponse update(@PathVariable Long id, @RequestBody ApplicationRequest request) {
+    public ApplicationResponse update(@PathVariable Long id, @Valid @RequestBody ApplicationRequest request) {
         return service.update(id, request);
     }
 
     @PatchMapping("/{id}/status")
-    public ApplicationResponse updateStatus(@PathVariable Long id, @RequestBody StatusUpdateRequest request) {
+    public ApplicationResponse updateStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdateRequest request) {
         return service.updateStatus(id, request);
     }
 
