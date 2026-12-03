@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface InterviewRoundRepository extends JpaRepository<InterviewRound, Long> {
     List<InterviewRound> findByApplicationId(Long applicationId);
+    void deleteByApplicationId(Long applicationId);
 }
