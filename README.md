@@ -2,7 +2,7 @@
 
 A Spring Boot REST API for tracking job applications: which companies you applied to, where each application stands, and the full history of status changes.
 
-I built this to get back up to speed on modern Java and Spring while job hunting, and it's also the tool I use to track my own applications.
+I built this to get back up to speed on modern Java and Spring while job hunting.
 
 ## Tech stack
 
@@ -14,6 +14,8 @@ I built this to get back up to speed on modern Java and Spring while job hunting
 | Database | PostgreSQL 17, run in Docker |
 | Build | Maven (wrapper included) |
 | Tooling | Docker Compose, Postman, IntelliJ IDEA |
+| Security | Spring Security, JWT (jjwt), BCrypt |
+| Validation | Jakarta Bean Validation |
 
 ## Features
 
@@ -29,11 +31,13 @@ I built this to get back up to speed on modern Java and Spring while job hunting
 ```
 Client (Postman)
       |
- Controller   HTTP only: URLs, JSON, status codes
+ JWT filter        verifies the Bearer token
       |
-  Service     business rules, transactions
+ Controller        HTTP only: URLs, JSON, status codes
       |
- Repository   Spring Data JPA queries
+  Service          business rules, transactions
+      |
+ Repository        Spring Data JPA queries
       |
  PostgreSQL
 ```
@@ -42,11 +46,14 @@ Package layout:
 
 ```
 com.jobtracker
-├── controller   REST endpoints
-├── service      business logic
-├── repository   database access
+├── config       security configuration and the startup admin-user seeder
+├── controller   REST endpoints (applications, companies, auth, health)
+├── dto          request and response records
+├── exception    custom exceptions and the global error handler
 ├── model        JPA entities and enums
-└── dto          request and response records
+├── repository   Spring Data JPA repositories
+├── security     JWT creation and validation, request filter, user lookup
+└── service      business logic and transactions
 ```
 
 ## Data model
@@ -63,6 +70,7 @@ companies 1 ──< applications 1 ──< interview_rounds
 | applications | company, role, status, date applied, job link, notes |
 | interview_rounds | round type, date, outcome, notes |
 | status_history | old status, new status, changed at |
+| users   |(stand-alone, used only for login)|
 
 ## Getting started
 
@@ -71,16 +79,34 @@ Requirements: JDK 21 and Docker Desktop.
 ```bash
 git clone https://github.com/kiran-reddy75/job-application-tracker.git
 cd job-application-tracker
-docker compose up -d
-./mvnw spring-boot:run        # on Windows: .\mvnw spring-boot:run
 ```
-
-The API runs on `http://localhost:8080`. Check it with `GET /health`.
 
 The database credentials in `application.properties` are for local development only.
 
-## API
+Set these environment variables first (they are not stored in the repo):
 
+| Variable | Purpose |
+| --- | --- |
+| `APP_ADMIN_PASSWORD` | Password for the single admin user (required) |
+| `APP_ADMIN_USERNAME` | Admin username (optional, default `admin`) |
+| `APP_JWT_SECRET` | Base64 key for signing tokens, at least 32 random bytes (required) |
+
+Generate a secret in PowerShell:
+
+```powershell
+$b = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+```
+
+Then:
+
+```bash
+docker compose up -d
+./mvnw spring-boot:run        # Windows: .\mvnw spring-boot:run
+```
+The API runs on `http://localhost:8080`. Check it with `GET /health`.
+
+## API
+Every endpoint except /health and /api/auth/login needs a Bearer token."
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/health` | Health check |
@@ -93,14 +119,33 @@ The database credentials in `application.properties` are for local development o
 | PUT | `/api/applications/{id}` | Replace an application |
 | PATCH | `/api/applications/{id}/status` | Change only the status (writes a history row) |
 | DELETE | `/api/applications/{id}` | Delete an application |
+| POST | `/api/auth/login` | Log in and receive a JWT |
 
+## Authentication
+
+- JWT authentication with BCrypt-hashed passwords; secrets come from environment variables
+- Bean validation on all request bodies, with per-field error messages
+- Centralised error handling using RFC 7807 problem details (400, 401, 404)
+
+All `/api/**` endpoints except `/api/auth/**` require a JWT. Log in to get one:
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "<your password>" }
+```
+
+Response: `{ "token": "eyJ..." }`. Send it on every request as `Authorization: Bearer <token>`. Tokens expire after 60 minutes. Passwords are stored as BCrypt hashes, and the app is stateless: no sessions or cookies.
+
+Errors use the RFC 7807 problem-details format: 400 for validation failures (with a per-field `errors` map), 401 without a valid token, 404 for missing records.
 ## Roadmap
 
 - [x] Companies and applications API
 - [x] PostgreSQL with JPA and Docker Compose
 - [x] Status history
-- [ ] Input validation and a global exception handler
-- [ ] JWT authentication
+- [x] Input validation and a global exception handler
+- [x] JWT authentication
 - [ ] Unit, slice and integration tests (JUnit 5, Mockito, Testcontainers)
 - [ ] OpenAPI / Swagger documentation
 - [ ] Dockerfile for the application
