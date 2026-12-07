@@ -82,6 +82,27 @@ git clone https://github.com/kiran-reddy75/job-application-tracker.git
 cd job-application-tracker
 ```
 
+### Option 1: Docker (recommended)
+
+Requirements: Docker Desktop.
+
+1. Copy `.env.example` to `.env` and fill in the values. Generate the JWT secret with:
+
+   ```powershell
+   $b = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+   ```
+
+2. Start everything:
+
+   ```bash
+   docker compose up --build
+   ```
+
+3. Open `http://localhost:8080/swagger-ui.html`, log in through `POST /api/auth/login`, and click **Authorize**.
+
+
+### Option 2: run locally
+
 The database credentials in `application.properties` are for local development only.
 
 Set these environment variables first (they are not stored in the repo):
@@ -166,5 +187,5 @@ Errors use the RFC 7807 problem-details format: 400 for validation failures (wit
 - [x] JWT authentication
 - [x] Unit, slice and integration tests (JUnit 5, Mockito, Testcontainers)
 - [x] OpenAPI / Swagger documentation
-- [ ] Dockerfile for the application
+- [x] Dockerfile for the application
 - [ ] Deployment
