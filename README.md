@@ -16,6 +16,7 @@ I built this to get back up to speed on modern Java and Spring while job hunting
 | Tooling | Docker Compose, Postman, IntelliJ IDEA |
 | Security | Spring Security, JWT (jjwt), BCrypt |
 | Validation | Jakarta Bean Validation |
+| Testing | JUnit 5, Mockito, MockMvc, Testcontainers |
 
 ## Features
 
@@ -105,6 +106,20 @@ docker compose up -d
 ```
 The API runs on `http://localhost:8080`. Check it with `GET /health`.
 
+## Running the tests
+
+```bash
+./mvnw test        # Windows: .\mvnw test
+```
+
+Docker Desktop must be running: the integration test starts a real PostgreSQL container with Testcontainers. No environment variables are needed for tests.
+
+| Level | Tools | What it covers |
+| --- | --- | --- |
+| Unit | JUnit 5, Mockito | `ApplicationService` rules, such as writing history only when the status changes |
+| Web layer | `@WebMvcTest`, MockMvc | Status codes, validation errors, 401 without a login |
+| Integration | `@SpringBootTest`, Testcontainers | Login, create, update, filter and delete against a real PostgreSQL |
+
 ## API
 Every endpoint except /health and /api/auth/login needs a Bearer token."
 | Method | Path | Description |
@@ -146,7 +161,7 @@ Errors use the RFC 7807 problem-details format: 400 for validation failures (wit
 - [x] Status history
 - [x] Input validation and a global exception handler
 - [x] JWT authentication
-- [ ] Unit, slice and integration tests (JUnit 5, Mockito, Testcontainers)
+- [x] Unit, slice and integration tests (JUnit 5, Mockito, Testcontainers)
 - [ ] OpenAPI / Swagger documentation
 - [ ] Dockerfile for the application
 - [ ] Deployment
