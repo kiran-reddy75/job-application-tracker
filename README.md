@@ -122,6 +122,9 @@ Docker Desktop must be running: the integration test starts a real PostgreSQL co
 
 ## API
 Every endpoint except /health and /api/auth/login needs a Bearer token."
+
+Interactive API docs: http://localhost:8080/swagger-ui.html (log in via POST /api/auth/login, then use Authorize).
+
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/health` | Health check |
@@ -162,6 +165,6 @@ Errors use the RFC 7807 problem-details format: 400 for validation failures (wit
 - [x] Input validation and a global exception handler
 - [x] JWT authentication
 - [x] Unit, slice and integration tests (JUnit 5, Mockito, Testcontainers)
-- [ ] OpenAPI / Swagger documentation
+- [x] OpenAPI / Swagger documentation
 - [ ] Dockerfile for the application
 - [ ] Deployment

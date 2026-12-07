@@ -143,4 +143,11 @@ class ApplicationFlowIntegrationTest {
                         .content(body))
                 .andExpect(status().isConflict());
     }
+
+    @Test
+    void apiDocs_areReachableWithoutLogin() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.info.title").value("Job Application Tracker API"));
+    }
 }
