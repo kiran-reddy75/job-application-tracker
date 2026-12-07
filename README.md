@@ -1,3 +1,4 @@
+![CI](https://github.com/kiran-reddy75/job-application-tracker/actions/workflows/ci.yml/badge.svg)
 # Job Application Tracker
 
 A Spring Boot REST API for tracking job applications: which companies you applied to, where each application stands, and the full history of status changes.
