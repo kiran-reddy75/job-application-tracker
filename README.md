@@ -128,10 +128,12 @@ docker compose up -d
 The API runs on `http://localhost:8080`. Check it with `GET /health`.
 
 ## Running the tests
+41 automated tests: unit, web layer and Test containers integration
 
 ```bash
 ./mvnw test        # Windows: .\mvnw test
 ```
+![tests-passing.png](docs/images/tests-passing.png)
 
 Docker Desktop must be running: the integration test starts a real PostgreSQL container with Testcontainers. No environment variables are needed for tests.
 
@@ -178,6 +180,13 @@ Content-Type: application/json
 Response: `{ "token": "eyJ..." }`. Send it on every request as `Authorization: Bearer <token>`. Tokens expire after 60 minutes. Passwords are stored as BCrypt hashes, and the app is stateless: no sessions or cookies.
 
 Errors use the RFC 7807 problem-details format: 400 for validation failures (with a per-field `errors` map), 401 without a valid token, 404 for missing records.
+
+## Demo
+
+![Swagger UI](docs/images/swagger-ui.png)
+
+![Creating an application](docs/images/create-application.png)
+
 ## Roadmap
 
 - [x] Companies and applications API
@@ -189,3 +198,17 @@ Errors use the RFC 7807 problem-details format: 400 for validation failures (wit
 - [x] OpenAPI / Swagger documentation
 - [x] Dockerfile for the application
 - [ ] Deployment
+
+## Design decisions
+
+| Decision | Why |
+| --- | --- |
+| Layered architecture (controller, service, repository) | Each layer has one job, and the business rules can be tested without a web server or database |
+| DTOs as Java records instead of returning entities | Avoids infinite JSON loops between company and application, hides database details and keeps the API stable |
+| Status history in its own table | The current status stays on the application for fast filtering, while every change is kept as an audit trail |
+| Stateless JWT authentication | No server-side sessions. Trade-off: tokens cannot be revoked before they expire, so expiry is kept short |
+| BCrypt password hashing | Salted and deliberately slow, so stored passwords are hard to crack |
+| Secrets from environment variables | Nothing sensitive is in the repository |
+| `@EntityGraph` on list queries | The SQL log showed an N+1 query problem (one query per company); a join fetch reduced it to one query |
+| Testcontainers instead of H2 | Tests run against a real PostgreSQL, so they behave like production |
+| 409 for duplicate data | Found by a test: a duplicate company name returned 500, and now returns 409 Conflict |
