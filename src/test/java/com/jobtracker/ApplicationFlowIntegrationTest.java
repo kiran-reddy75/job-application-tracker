@@ -125,4 +125,22 @@ class ApplicationFlowIntegrationTest {
         mockMvc.perform(get("/health"))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void duplicateCompanyName_returns409() throws Exception {
+        String auth = "Bearer " + login();
+        String body = "{\"name\":\"Duplicate Inc\"}";
+
+        mockMvc.perform(post("/api/companies")
+                        .header(HttpHeaders.AUTHORIZATION, auth)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/companies")
+                        .header(HttpHeaders.AUTHORIZATION, auth)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isConflict());
+    }
 }
